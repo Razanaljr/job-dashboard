@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0E4A49">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="الوظائف">
+<title>متابعة الوظائف</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EDF2F0;--ink:#13262B;--mute:#587076;--line:#D3DDDA;--teal:#0E4A49;--teal2:#2E8F8B;--amber:#B7791F;--red:#B4443C;--green:#2F7D4F;--soft:#E1EAE8}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;font-size:15px;line-height:1.6;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{max-width:560px;margin:0 auto;padding:18px 18px 40px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:6px}
+h1{font-size:22px;font-weight:700}
+.sub{color:var(--mute);font-size:13px}
+button{font:inherit;background:var(--teal);color:#fff;border:0;border-radius:8px;padding:7px 14px;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--teal2);outline-offset:2px}
+section{border-top:1px solid var(--line);padding:20px 0 6px}
+h2{font-size:16px;font-weight:700;margin-bottom:12px}
+.row{display:flex;align-items:center;gap:10px;margin:9px 0}
+.lbl{width:76px;flex:none;font-size:14px}
+.track{flex:1;background:var(--soft);border-radius:6px;height:26px;overflow:hidden}
+.fill{height:100%;border-radius:6px;min-width:4px}
+.num{width:46px;text-align:left;font-weight:700;font-variant-numeric:tabular-nums;flex:none}
+.rate{font-size:34px;font-weight:700;color:var(--teal);line-height:1.1}
+.note{color:var(--mute);font-size:13px;margin-top:8px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr)}
+.stats div{padding:2px 12px;border-inline-start:1px solid var(--line)}
+.stats div:first-child{border-inline-start:0;padding-inline-start:0}
+.stats b{display:block;font-size:26px;line-height:1.2;font-variant-numeric:tabular-nums}
+.stats span{color:var(--mute);font-size:13px}
+ul{list-style:none;padding:0}
+li{padding:10px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+li:last-child{border-bottom:0}
+li a{color:var(--ink);text-decoration:none;font-weight:500}
+li small{color:var(--mute);display:block;font-weight:400}
+.tag{flex:none;font-size:13px;color:var(--amber);font-weight:700;white-space:nowrap}
+.bars{display:flex;align-items:flex-end;gap:8px;height:120px;margin-top:6px}
+.bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:4px;font-size:12px;color:var(--mute)}
+.bar i{display:block;width:100%;background:var(--teal2);border-radius:5px 5px 0 0;min-height:3px}
+.bar.now i{background:var(--teal)}
+.empty{color:var(--mute);padding:8px 0}
+.err{background:#F6E3E0;color:#7A2B25;padding:12px;border-radius:8px}
+form{padding-top:20px;display:grid;gap:14px}
+label{display:grid;gap:6px;font-size:14px;color:var(--mute)}
+input{font:inherit;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+.ghost{background:transparent;color:var(--teal);border:1px solid var(--teal)}
+#btns{display:flex;gap:8px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div><h1>متابعة الوظائف</h1><div class="sub" id="upd"></div></div>
+    <div id="btns" hidden><button id="refresh" type="button">تحديث</button><button id="logout" type="button" class="ghost">خروج</button></div>
+  </header>
+  <form id="login" hidden>
+    <h2>تسجيل الدخول</h2>
+    <label>رابط الاتصال (يُدخل مرة وحدة)<input id="api" type="url" placeholder="https://script.google.com/macros/s/.../exec" required></label>
+    <label>اسم المستخدم<input id="u" autocomplete="username" required></label>
+    <label>كلمة المرور<input id="p" type="password" autocomplete="current-password" required></label>
+    <div class="err" id="lerr" hidden></div>
+    <button type="submit">دخول</button>
+  </form>
+  <div id="app"></div>
+</main>
+<script>
+const DAY = 86400000;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt = ms => { const d = new Date(ms); return d.getDate() + '/' + (d.getMonth() + 1); };
+const OPEN = ['تم التقديم', 'إيميل مباشر'];
+
+const KEY = 'jt_login', CACHE = 'jt_cache';
+function showLogin(msg) {
+  $('api').value = localStorage.getItem('jt_api') || '';
+  $('login').hidden = false; $('btns').hidden = true; $('app').innerHTML = ''; $('upd').textContent = '';
+  $('lerr').hidden = !msg; $('lerr').textContent = msg || '';
+}
+function showDash() { $('login').hidden = true; $('btns').hidden = false; }
+async function load() {
+  const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+  const API_URL = localStorage.getItem('jt_api');
+  if (!saved || !API_URL) { showLogin(); return; }
+  $('upd').textContent = 'جاري التحميل...';
+  try {
+    const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(saved) });
+    const j = await r.json();
+    if (!j.ok) { localStorage.removeItem(KEY); showLogin('اسم المستخدم أو كلمة المرور غير صحيحة'); return; }
+    localStorage.setItem(CACHE, JSON.stringify(j.data));
+    showDash(); render(j.data);
+  } catch (e) {
+    const c = localStorage.getItem(CACHE);
+    if (c) { showDash(); render(JSON.parse(c)); $('upd').textContent = 'بدون اتصال: آخر نسخة محفوظة'; }
+    else { showDash(); $('app').innerHTML = '<div class="err">تعذر الاتصال بالخادم. تأكد من الإنترنت ومن رابط API.</div>'; }
+  }
+}
+
+function weekStart(ms) { const d = new Date(ms); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - d.getDay()); return d.getTime(); }
+
+function render(D) {
+  const now = D.now, apps = D.apps, market = D.market;
+  const total = apps.length;
+  const cnt = st => apps.filter(a => a.st === st).length;
+  const interviews = cnt('مقابلة'), offers = cnt('عرض'), rejected = cnt('رفض');
+  const open = apps.filter(a => OPEN.includes(a.st));
+  const reached = interviews + offers;
+  const rate = total ? Math.round(reached / total * 100) : 0;
+  const monthStart = new Date(now); monthStart.setDate(1); monthStart.setHours(0, 0, 0, 0);
+  const thisMonth = apps.filter(a => a.d >= monthStart.getTime()).length;
+  const thisWeek = apps.filter(a => a.d >= weekStart(now)).length;
+  const stale = open.filter(a => now - a.d > 14 * DAY).sort((a, b) => a.d - b.d);
+  const w = n => total ? Math.max(n / total * 100, n ? 3 : 0) : 0;
+
+  // المصادر
+  const src = {};
+  apps.forEach(a => { const k = a.s || 'أخرى'; (src[k] = src[k] || { n: 0, i: 0 }).n++; if (a.st === 'مقابلة' || a.st === 'عرض') src[k].i++; });
+  const srcRows = Object.entries(src).sort((a, b) => b[1].n - a[1].n);
+  const maxSrc = srcRows.length ? srcRows[0][1].n : 1;
+
+  // آخر 8 أسابيع
+  const ws0 = weekStart(now), weeks = [];
+  for (let i = 7; i >= 0; i--) {
+    const s = ws0 - i * 7 * DAY;
+    weeks.push({ s, n: apps.filter(a => a.d >= s && a.d < s + 7 * DAY).length });
+  }
+  const maxW = Math.max(1, ...weeks.map(x => x.n));
+
+  // السوق
+  const m30 = market.filter(m => now - m.d <= 30 * DAY).length;
+  const a30 = apps.filter(a => now - a.d <= 30 * DAY).length;
+  const m7 = market.filter(m => now - m.d <= 7 * DAY).length;
+  const latest = market.slice().sort((a, b) => b.d - a.d).slice(0, 6);
+  const wk = D.weekly.slice().sort((a, b) => b.d - a.d);
+  const wkNow = wk[0], wkPrev = wk.find(x => x.k === (wkNow && wkNow.k) && x !== wkNow);
+
+  $('upd').textContent = 'آخر تحديث ' + new Date(now).toLocaleTimeString('ar', { hour: '2-digit', minute: '2-digit' });
+
+  $('app').innerHTML = `
+  <section>
+    <h2>من التقديم إلى المقابلة</h2>
+    <div class="rate">${rate}%</div>
+    <div class="note">نسبة التقديمات التي وصلت لمقابلة أو عرض</div>
+    <div class="row"><span class="lbl">تقديمات</span><div class="track"><div class="fill" style="width:${w(total)}%;background:var(--teal)"></div></div><span class="num">${total}</span></div>
+    <div class="row"><span class="lbl">مقابلات</span><div class="track"><div class="fill" style="width:${w(interviews)}%;background:var(--teal2)"></div></div><span class="num">${interviews}</span></div>
+    <div class="row"><span class="lbl">عروض</span><div class="track"><div class="fill" style="width:${w(offers)}%;background:var(--green)"></div></div><span class="num">${offers}</span></div>
+    <div class="row"><span class="lbl">رفض</span><div class="track"><div class="fill" style="width:${w(rejected)}%;background:var(--red)"></div></div><span class="num">${rejected}</span></div>
+  </section>
+
+  <section>
+    <div class="stats">
+      <div><b>${thisWeek}</b><span>هذا الأسبوع</span></div>
+      <div><b>${thisMonth}</b><span>هذا الشهر</span></div>
+      <div><b>${open.length}</b><span>بانتظار رد</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>تحتاج متابعة (بدون رد أكثر من 14 يوم)</h2>
+    ${stale.length ? '<ul>' + stale.slice(0, 8).map(a => `<li><a href="${esc(a.l)}" target="_blank" rel="noopener">${esc(a.c)}<small>${esc(a.p)}</small></a><span class="tag">${Math.floor((now - a.d) / DAY)} يوم</span></li>`).join('') + '</ul>' : '<div class="empty">ما فيه تقديمات متأخرة.</div>'}
+  </section>
+
+  <section>
+    <h2>التقديمات آخر 8 أسابيع</h2>
+    <div class="bars">${weeks.map((x, i) => `<div class="bar${i === 7 ? ' now' : ''}"><span>${x.n}</span><i style="height:${x.n / maxW * 82}%"></i><span>${fmt(x.s)}</span></div>`).join('')}</div>
+  </section>
+
+  <section>
+    <h2>أي مصدر يعطيك مقابلات</h2>
+    ${srcRows.length ? srcRows.map(([k, v]) => `<div class="row"><span class="lbl" style="width:96px">${esc(k)}</span><div class="track"><div class="fill" style="width:${v.n / maxSrc * 100}%;background:var(--teal2)"></div></div><span class="num" style="width:62px">${v.n} / ${v.i}</span></div>`).join('') + '<div class="note">الرقم الأول عدد التقديمات والثاني عدد المقابلات والعروض.</div>' : '<div class="empty">لا توجد بيانات.</div>'}
+  </section>
+
+  <section>
+    <h2>سوق الوظائف</h2>
+    <div class="stats">
+      <div><b>${m30}</b><span>وظائف آخر 30 يوم</span></div>
+      <div><b>${m7}</b><span>جديدة هذا الأسبوع</span></div>
+      <div><b>${m30 ? Math.round(a30 / m30 * 100) : 0}%</b><span>قدمت منها (تقريباً)</span></div>
+    </div>
+    ${wkNow ? `<div class="note">آخر رقم أسبوعي (${esc(wkNow.k)}): <b>${wkNow.n}</b>${wkPrev ? ' (' + (wkNow.n - wkPrev.n >= 0 ? '+' : '') + (wkNow.n - wkPrev.n) + ' عن المرة السابقة)' : ''}</div>` : ''}
+    <h2 style="margin-top:18px">أحدث الفرص</h2>
+    ${latest.length ? '<ul>' + latest.map(m => `<li><a href="${esc(m.u)}" target="_blank" rel="noopener">${esc(m.t)}<small>${esc(m.s)}</small></a><span class="tag" style="color:var(--mute)">${fmt(m.d)}</span></li>`).join('') + '</ul>' : '<div class="empty">فعّل تنبيهات الوظائف لتظهر هنا.</div>'}
+  </section>`;
+}
+
+$('refresh').onclick = load;
+$('logout').onclick = () => { localStorage.removeItem(KEY); localStorage.removeItem(CACHE); showLogin(); };
+$('login').onsubmit = e => { e.preventDefault(); localStorage.setItem('jt_api', $('api').value.trim()); localStorage.setItem(KEY, JSON.stringify({ u: $('u').value.trim(), p: $('p').value })); load(); };
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+load();
+</script>
+</body>
+</html>
