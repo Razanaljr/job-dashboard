@@ -77,6 +77,49 @@ form{display:grid;gap:14px;max-width:420px;margin:30px auto}
 label{display:grid;gap:6px;font-size:14px;color:var(--mu)}
 input{font:inherit;padding:12px;border:1px solid var(--bd);border-radius:12px;background:rgba(255,255,255,.05);color:var(--ink)}
 form .go{background:linear-gradient(135deg,var(--gold),#B88A3E);color:#1a1405;font-weight:700;padding:12px}
+.card{display:grid;gap:8px;padding:13px 14px;border-radius:15px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.035);margin-bottom:10px;border-inline-start:4px solid #7C93B8}
+.card.dir{border-inline-start-color:#4FD1C5;background:linear-gradient(120deg,rgba(79,209,197,.13),rgba(255,255,255,.03) 60%);border-color:rgba(79,209,197,.35)}
+.card.late{border-inline-start-color:var(--red);background:rgba(229,115,111,.08)}
+.card.done{opacity:.72}
+.card .t{font-weight:500;line-height:1.5}
+.card .t a{color:var(--gold2);text-decoration:none}
+.card .t a:hover{text-decoration:underline}
+.meta{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:12px;color:var(--mu)}
+.tag{display:inline-block;padding:1px 10px;border-radius:20px;font-size:12px;border:1px solid var(--bd);color:var(--gold2);white-space:nowrap}
+.tag.d{border-color:rgba(79,209,197,.6);color:#7FE8DC;background:rgba(79,209,197,.12)}
+.tag.r{border-color:rgba(229,115,111,.5);color:#FFB4B0}
+.tag.g{border-color:rgba(111,211,168,.5);color:#8BE6BF}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
+.acts .lnk{color:var(--gold2)}
+.acts button,.acts .lnk{padding:6px 13px;font-size:13px;border-radius:10px}
+.bok{background:rgba(111,211,168,.14)!important;border-color:rgba(111,211,168,.55)!important;color:#8BE6BF!important}
+.bno{background:rgba(229,115,111,.12)!important;border-color:rgba(229,115,111,.5)!important;color:#FFB4B0!important}
+.bgh{background:none!important;color:var(--mu)!important}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.seg.sm button,.seg.sm select{padding:5px 12px;font-size:13px}
+.seg button.dim{opacity:.45}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.top h2{margin:0}
+.pill{margin-inline-start:auto;border-radius:20px!important;padding:4px 14px!important;font-size:13px}
+.pill b{background:var(--gold);color:#1a1405;border-radius:10px;padding:0 7px;margin-inline-start:6px;font-size:12px}
+.dts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--mu);margin-bottom:12px}
+.dts input{padding:6px 10px;font-size:13px;width:auto;color-scheme:dark}
+.kpi.wide{grid-column:1/-1}
+.rs{display:grid;gap:7px;margin-top:10px}
+.rr{display:grid;grid-template-columns:130px 1fr 34px;align-items:center;gap:8px;font-size:13px}
+.rr div{height:7px;border-radius:5px;background:linear-gradient(90deg,#4A5E80,#7C93B8)}
+.rr.p div{background:linear-gradient(90deg,#B88A3E,var(--gold))}
+.rr span:last-child{color:var(--mu);text-align:left;font-variant-numeric:tabular-nums}
+.sheet-bg{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:100%;max-width:520px;background:#0B2230;border:1px solid var(--bd);border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));display:grid;gap:10px}
+.sheet h3{font:700 17px Amiri,serif;color:var(--gold2)}
+.sheet .q{font-size:13px;color:var(--mu)}
+.sheet button{text-align:right;padding:11px 14px}
+.sheet textarea{font:inherit;padding:10px;border:1px solid var(--bd);border-radius:12px;background:rgba(255,255,255,.05);color:var(--ink);min-height:70px;resize:vertical}
+#toast{position:fixed;z-index:40;inset-inline:12px;bottom:calc(84px + env(safe-area-inset-bottom));max-width:460px;margin-inline:auto;background:#12303F;border:1px solid var(--gold);border-radius:14px;padding:10px 14px;display:flex;gap:12px;align-items:center;font-size:14px;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+#toast button{margin-inline-start:auto;padding:4px 12px;color:var(--gold2)}
+#toast.bad{border-color:var(--red);color:#FFB4B0}
+@media(min-width:760px){#toast{bottom:24px}}
 </style>
 </head>
 <body>
@@ -100,13 +143,14 @@ form .go{background:linear-gradient(135deg,var(--gold),#B88A3E);color:#1a1405;fo
     <button type="submit" class="go">دخول</button>
   </form>
   <div id="app"></div>
+  <div id="toast" hidden></div>
 </main>
 <nav id="nav" hidden>
   <button data-tab="ov"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>نظرة عامة</button>
   <button data-tab="jobs"><svg viewBox="0 0 24 24"><path d="M3 8h18v12H3zM9 8V5h6v3"/></svg>الوظائف</button>
   <button data-tab="int"><svg viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg>المقابلات</button>
-  <button data-tab="rev"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 100 6 3 3 0 000-6z"/></svg>المراجعة</button>
-  <button data-tab="err"><svg viewBox="0 0 24 24"><path d="M12 3l10 18H2zM12 10v5M12 18v.5"/></svg>الأخطاء</button>
+  <button data-tab="rev" style="position:relative"><span class="bd nb" hidden></span><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 100 6 3 3 0 000-6z"/></svg>المراجعة</button>
+  <button data-tab="err" style="position:relative"><span class="bd nb" hidden></span><svg viewBox="0 0 24 24"><path d="M12 3l10 18H2zM12 10v5M12 18v.5"/></svg>الأخطاء</button>
 </nav>
 <script>
 const DAY = 86400000, $ = id => document.getElementById(id);
@@ -116,10 +160,18 @@ const MF = ['كل الأشهر','يناير','فبراير','مارس','أبري
 const ST = { ok: 'تم التقديم', not: 'لم يتم التقديم', rej: 'مرفوض', err: 'حدث خطأ بالتقديم', rev: 'يحتاج مراجعة', int: 'مقابلة' };
 const SC = { [ST.ok]: '#D9B26F', [ST.not]: '#7C93B8', [ST.rej]: '#D26D6D', [ST.err]: '#E58F5B', [ST.rev]: '#B79CE0', [ST.int]: '#6FD3A8' };
 const IC = { [ST.ok]: 'M5 12l4 4 10-10', [ST.not]: 'M3 8h18v12H3zM9 8V5h6v3', [ST.rej]: 'M6 6l12 12M18 6L6 18', [ST.err]: 'M12 3l10 18H2zM12 10v5M12 18v.5', [ST.rev]: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 100 6 3 3 0 000-6z', [ST.int]: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4' };
-const SRC = ['إيميل مباشر','LinkedIn','صبار','Bayt','مفزاع','جدارات','تويتر','تيليجرام','GulfTalent','مصادر أخرى'];
+const SRC = ['إيميل مباشر','LinkedIn','LinkedIn Post','Bayt','Indeed','GulfTalent','Naukrigulf','جدارات','صبار','مفزاع','تويتر','تيليجرام','مصادر أخرى'];
+const METHODS = ['LinkedIn','Bayt','Indeed','GulfTalent','Naukrigulf','جدارات','صبار','تويتر','تيليجرام','تقديم مباشر'];
+const CITIES = ['الرياض','الدمام','الجبيل','الخبر','الظهران','حفر الباطن','غير محدد'];
+const JOB_REASONS = [['إعلان منتهي','إعلان منتهي'],['وظيفة غير مناسبة','وظيفة غير مناسبة'],['other','سبب آخر']];
+const REV_REASONS = [['إعلان منتهي','إعلان منتهي'],['وظيفة غير مناسبة','وظيفة غير مناسبة'],['لم أستطع التقديم','لم أستطع التقديم'],['other','أسباب أخرى']];
 const grp = s => SRC.includes(s) ? s : 'مصادر أخرى';
 const fmt = ms => { const d = new Date(ms); return d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear(); };
-let D = null, S = { tab: 'ov', r: '', y: new Date().getFullYear(), m: 0, src: '', late: false, more: 20 };
+const rtext = (r, x) => r === 'other' ? 'سبب آخر' + (x ? ': ' + x : '') : r;
+const notReason = g => { const m = String(g).match(/^لم يتم التقديم \((.*)\)$/); return m ? m[1] : null; };
+const rgroup = t => /^سبب آخر/.test(t) ? 'سبب آخر' : (t || 'بدون سبب');
+const splitReason = t => /^سبب آخر/.test(t) ? { r: 'other', x: t.replace(/^سبب آخر:?\s*/, '') } : { r: t };
+let D = null, S = { tab: 'ov', r: '', y: new Date().getFullYear(), m: 0, meth: '', city: '', seg: 'open', late: false, more: 20, rvw: { rev: false, err: false }, dt: { rev: ['', ''], err: ['', ''] } };
 
 function inR(ms) {
   const n = D.now, d = new Date(ms);
@@ -127,13 +179,19 @@ function inR(ms) {
   if (S.r === '7d') return ms >= n - 7 * DAY && ms <= n;
   return (!S.y || d.getFullYear() === S.y) && (!S.m || d.getMonth() + 1 === S.m);
 }
+function inDates(pg, ms) {
+  const [f, t] = S.dt[pg];
+  if (f && ms < new Date(f + 'T00:00:00').getTime()) return false;
+  if (t && ms > new Date(t + 'T23:59:59').getTime()) return false;
+  return true;
+}
 function site(a) {
   const m = (a.n || '').match(/@([a-z0-9.\-]+\.[a-z]{2,})/i);
   if (m && !/^(gmail|outlook|hotmail|yahoo|icloud|live)\./i.test(m[1])) return 'https://' + m[1].toLowerCase().replace(/^mail\./, '');
   return 'https://www.google.com/search?q=' + encodeURIComponent(a.c + ' careers Saudi Arabia');
 }
-const tbl = (h, rows) => rows.length ? `<div class="wrap"><table><tr>${h.map(x => `<th>${x}</th>`).join('')}</tr>${rows.join('')}</table></div>` : '<div class="emp">لا يوجد شيء هنا حالياً.</div>';
 
+/* ---------- رسوم ---------- */
 function lineChart(vals, labels) {
   const W = 320, H = 170, pl = 22, pr = 10, pt = 18, pb = 26, w = W - pl - pr, h = H - pt - pb, max = Math.max(1, ...vals), n = vals.length;
   const X = i => pl + i * w / (n - 1), Y = v => pt + h - v / max * h;
@@ -153,22 +211,76 @@ function donut(items, total) {
 function srcChart(mc, ac) {
   const max = Math.max(1, ...SRC.map(s => Math.max(mc[s] || 0, ac[s] || 0)));
   const bar = (v, c) => `<div class="${c}" style="width:${v / max * 100}%;min-width:${v ? 4 : 0}px"></div>`;
-  return SRC.map(s => `<div class="sr"><span>${s}</span><div class="sb">${bar(mc[s] || 0, 'b1')}${bar(ac[s] || 0, 'b2')}</div><span class="sn">${mc[s] || 0} / ${ac[s] || 0}</span></div>`).join('') +
+  return SRC.filter(s => mc[s] || ac[s] || ['LinkedIn', 'Bayt', 'جدارات', 'صبار'].includes(s)).map(s => `<div class="sr"><span>${s}</span><div class="sb">${bar(mc[s] || 0, 'b1')}${bar(ac[s] || 0, 'b2')}</div><span class="sn">${mc[s] || 0} / ${ac[s] || 0}</span></div>`).join('') +
     '<div class="key"><span><s style="background:#7C93B8"></s>وظائف مطروحة</span><span><s style="background:var(--gold)"></s>تقديماتي</span></div>';
 }
+function reasonBars(map, pendingN) {
+  const rows = Object.entries(map).sort((a, b) => b[1] - a[1]);
+  const max = Math.max(1, pendingN, ...rows.map(r => r[1]));
+  const line = (l, n, cls) => `<div class="rr ${cls || ''}"><span>${esc(l)}</span><div style="width:${n / max * 100}%;min-width:${n ? 4 : 0}px"></div><span>${n}</span></div>`;
+  return `<div class="rs">${line('لم تُراجع بعد (متاحة)', pendingN, 'p')}${rows.map(r => line(r[0], r[1])).join('')}</div>`;
+}
 
+/* ---------- بطاقات ---------- */
+function jobCard(m) {
+  const now = D.now, age = Math.floor((now - m.d) / DAY), open = !m.g, late = open && age > 14, dir = m.m === 'تقديم مباشر';
+  const nr = notReason(m.g);
+  const tag = m.a ? '<span class="tag g">✓ تم التقديم</span>' : nr !== null ? `<span class="tag r">✗ ${esc(nr)}</span>` : '';
+  const mail = dir && m.ct ? `<a class="lnk" href="mailto:${esc(m.ct)}?subject=${encodeURIComponent('التقديم على وظيفة: ' + m.t.slice(0, 80))}">✉ ${esc(m.ct)}</a>` : '';
+  return `<div class="card ${dir ? 'dir' : ''} ${late ? 'late' : ''} ${open ? '' : 'done'}">
+    <div class="t"><a href="${esc(m.u)}" target="_blank" rel="noopener">${esc(m.t)}</a></div>
+    <div class="meta"><span class="tag ${dir ? 'd' : ''}">${esc(m.m)}</span><span>📍 ${esc(m.ci)}</span><span>${fmt(m.d)}</span><span>${late ? '🔴 مضى ' + age + ' يوم' : age ? age + ' يوم' : 'اليوم'}</span>${tag}</div>
+    <div class="acts">${m.a ? '' : `<button class="bok" data-a="jok" data-k="${esc(m.k)}">✓ تم التقديم</button>`}<button class="bno" data-a="jno" data-k="${esc(m.k)}">✗ لم يتم التقديم</button>${open ? '' : `<button class="bgh" data-a="jrs" data-k="${esc(m.k)}">↩ إرجاع للمتاحة</button>`}${mail}<a class="lnk" href="${esc(m.u)}" target="_blank" rel="noopener">افتح الإعلان ↗</a></div></div>`;
+}
+function appCard(a, pg, reviewed) {
+  const st = a.st, nr = a.rn;
+  const decision = reviewed ? (st === ST.ok ? '<span class="tag g">✓ تمت المراجعة والتقديم</span>' : `<span class="tag r">✗ لم يتم التقديم: ${esc(nr || 'بدون سبب')}</span>`) : '';
+  const link = a.rl || a.l;
+  return `<div class="card ${reviewed ? 'done' : ''}" style="border-inline-start-color:${SC[pg === 'err' ? ST.err : ST.rev]}">
+    <div class="t">${esc(a.c || '(بدون اسم)')}${a.p ? `<small style="display:block;color:var(--mu);font-size:12px">${esc(a.p)}</small>` : ''}</div>
+    <div class="meta"><span>${fmt(a.d)}</span>${decision}</div>
+    ${pg === 'rev' && a.rs ? `<div style="font-size:13px;color:#C9D3E0">${esc(a.rs.slice(0, 170))}</div>` : ''}
+    <div class="acts">
+      ${st === ST.ok && reviewed ? '' : `<button class="bok" data-a="aok" data-id="${esc(a.id)}" data-pg="${pg}">✓ تمت المراجعة والتقديم</button>`}
+      <button class="bno" data-a="ano" data-id="${esc(a.id)}" data-pg="${pg}">✗ تمت مراجعة الإيميل ولم يتم التقديم</button>
+      ${reviewed ? `<button class="bgh" data-a="ars" data-id="${esc(a.id)}" data-pg="${pg}">↩ إرجاع للقائمة</button>` : ''}
+      ${link ? `<a class="lnk" href="${esc(link)}" target="_blank" rel="noopener">${pg === 'err' ? 'افتح الإيميل' : 'اقرأ الرد'}</a>` : ''}
+      ${pg === 'err' ? `<a class="lnk" href="${esc(site(a))}" target="_blank" rel="noopener">موقع الشركة ↗</a>` : ''}
+    </div></div>`;
+}
+function appPage(pg) {
+  const A = D.apps, st = pg === 'err' ? ST.err : ST.rev;
+  const byDate = (a, b) => b.d - a.d;
+  const pend = A.filter(a => a.st === st && !a.rv && inDates(pg, a.d)).sort(byDate);
+  const doneAll = A.filter(a => a.rv === pg), done = doneAll.filter(a => inDates(pg, a.d)).sort(byDate);
+  const showDone = S.rvw[pg], list = showDone ? done : pend, [f, t] = S.dt[pg];
+  const title = pg === 'err' ? 'تقديمات ما وصلت (قدّم من موقع الشركة)' : 'تحتاج مراجعتك';
+  return `<div class="panel"><div class="top"><h2>${showDone ? 'تمت مراجعتها' : title} (${list.length})</h2>
+    <button class="pill ${showDone ? 'on' : ''}" data-a="rvw" data-pg="${pg}">${showDone ? '← رجوع للقائمة' : 'تمت مراجعتها <b>' + doneAll.length + '</b>'}</button></div>
+    <div class="dts"><span>من</span><input type="date" data-dt="${pg}" data-i="0" value="${f}"><span>إلى</span><input type="date" data-dt="${pg}" data-i="1" value="${t}">${f || t ? `<button data-a="dtc" data-pg="${pg}">مسح</button>` : ''}</div>
+    ${list.length ? list.map(a => appCard(a, pg, showDone)).join('') : `<div class="emp">${showDone ? 'ما راجعت شيء بعد.' : 'ما فيه شيء يحتاج مراجعة. ممتاز!'}</div>`}</div>`;
+}
+
+/* ---------- الرسم الرئيسي ---------- */
 function draw() {
   const A = D.apps, M = D.market, now = D.now, cy = new Date(now).getFullYear();
   const yrs = [...new Set(A.concat(M).map(x => new Date(x.d).getFullYear()).concat([cy]))].sort((a, b) => b - a);
   const Y = (S.r || !S.y) ? cy : S.y;
-  const aR = A.filter(a => inR(a.d)), mR = M.filter(m => inR(m.d)), open = mR.filter(m => !m.a);
+  const aR = A.filter(a => inR(a.d)), mR = M.filter(m => inR(m.d));
+  const openR = mR.filter(m => !m.g);
   const cnt = st => aR.filter(a => a.st === st).length;
-  const K = [[ST.ok, cnt(ST.ok)], [ST.not, open.length], [ST.rej, cnt(ST.rej)], [ST.err, cnt(ST.err)], [ST.rev, cnt(ST.rev)], [ST.int, cnt(ST.int)]];
-  const tabs = { ov: 'نظرة عامة', jobs: 'الوظائف', int: 'المقابلات', rev: 'المراجعة', err: 'الأخطاء' };
-  document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === S.tab && b.closest('nav')));
+  // لم يتم التقديم = وظائف متاحة لم تُراجع + وظائف/إيميلات حدّدتها "لم يتم التقديم" بسبب
+  const reasons = {};
+  mR.forEach(m => { const r = notReason(m.g); if (r !== null) { const g = rgroup(r); reasons[g] = (reasons[g] || 0) + 1; } });
+  aR.filter(a => a.st === ST.not).forEach(a => { const g = rgroup(a.rn); reasons[g] = (reasons[g] || 0) + 1; });
+  const decidedN = Object.values(reasons).reduce((s, n) => s + n, 0), notN = openR.length + decidedN;
+  const K = [[ST.ok, cnt(ST.ok)], [ST.not, notN], [ST.rej, cnt(ST.rej)], [ST.err, cnt(ST.err)], [ST.rev, cnt(ST.rev)], [ST.int, cnt(ST.int)]];
+  document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === S.tab && !!b.closest('nav')));
   const hotInt = A.filter(a => a.st === ST.int && now - a.u < 7 * DAY);
   $('bn').hidden = !hotInt.length; $('bn').textContent = hotInt.length;
-  const newCnt = M.filter(m => !m.a && now - m.d < DAY).length;
+  const newCnt = M.filter(m => !m.g && now - m.d < DAY).length;
+  const pendRev = A.filter(a => a.st === ST.rev && !a.rv).length, pendErr = A.filter(a => a.st === ST.err && !a.rv).length;
+  [['rev', pendRev], ['err', pendErr]].forEach(([t, n]) => { const el = document.querySelector(`nav [data-tab="${t}"] .nb`); if (el) { el.hidden = !n; el.textContent = n; } });
 
   const filters = `<div class="fbar"><button data-r="today" class="${S.r === 'today' ? 'on' : ''}">اليوم</button><button data-r="7d" class="${S.r === '7d' ? 'on' : ''}">آخر 7 أيام</button><button data-r="all" class="${!S.r && !S.y && !S.m ? 'on' : ''}">الكل</button>
     <select id="fy" aria-label="السنة"><option value="0">كل السنوات</option>${yrs.map(y => `<option value="${y}" ${!S.r && S.y === y ? 'selected' : ''}>${y}</option>`).join('')}</select>
@@ -182,7 +294,9 @@ function draw() {
     aR.forEach(a => { const k = grp(a.s); ac[k] = (ac[k] || 0) + 1; });
     body = (hotInt.length ? `<button class="ban" data-tab="int">🔔 لديك مقابلة: ${esc(hotInt[0].c)}. اضغط لتشوف التفاصيل</button>` : '') +
       (newCnt ? `<button class="ban" data-tab="jobs">✨ ${newCnt} وظيفة جديدة خلال آخر 24 ساعة. اضغط للتقديم</button>` : '') +
+      (pendRev + pendErr ? `<button class="ban" data-tab="${pendRev ? 'rev' : 'err'}">📝 عندك ${pendRev} للمراجعة و${pendErr} أخطاء تحتاج قرارك</button>` : '') +
       `<div class="kpis">${K.map(([l, n]) => `<div class="kpi" style="--c:${SC[l]}"><svg viewBox="0 0 24 24"><path d="${IC[l]}"/></svg><b>${n}</b><span>${l}</span></div>`).join('')}</div>
+      <div class="panel" style="margin-bottom:12px"><h2>تفصيل «لم يتم التقديم» حسب السبب (${notN})</h2>${reasonBars(reasons, openR.length)}</div>
       <div class="grid">
         <div class="panel"><h2>التقديمات الناجحة حسب الشهر (${Y})</h2>${lineChart(okMonths, MN)}</div>
         <div class="panel"><h2>توزيع الحالات</h2>${donut(K.map(([l, n]) => ({ l, n, c: SC[l] })), K.reduce((s, x) => s + x[1], 0))}</div>
@@ -190,43 +304,136 @@ function draw() {
       </div>`;
   }
   if (S.tab === 'jobs') {
-    const sc = {}; open.forEach(m => { sc[grp(m.s)] = (sc[grp(m.s)] || 0) + 1; });
-    let list = open.filter(m => (!S.src || grp(m.s) === S.src) && (!S.late || now - m.d > 14 * DAY)).sort((a, b) => b.d - a.d);
-    const rows = list.slice(0, S.more).map(m => { const age = Math.floor((now - m.d) / DAY), late = age > 14;
-      return `<tr class="${late ? 'late' : ''}"><td><a href="${esc(m.u)}" target="_blank" rel="noopener">${esc(m.t)}</a><small>${esc(m.s)}</small></td><td>${fmt(m.d)}</td><td class="age">${late ? '🔴 مضى ' + age + ' يوم' : age ? age + ' يوم' : 'اليوم'}</td></tr>`; });
-    body = `<div class="panel"><h2>وظائف لم يتم التقديم عليها (${open.length})</h2>
-      <div class="fbar" style="position:static;padding:0 0 10px;background:none"><button data-src="" class="${!S.src ? 'on' : ''}">الكل</button>${Object.entries(sc).sort((a, b) => b[1] - a[1]).map(([k, n]) => `<button data-src="${esc(k)}" class="${S.src === k ? 'on' : ''}">${esc(k)} ${n}</button>`).join('')}<button data-late="1" class="${S.late ? 'on' : ''}">🔴 المتأخرة</button></div>
-      ${tbl(['الوظيفة (اضغط للتقديم)', 'التاريخ', 'المدة'], rows)}${list.length > S.more ? '<button data-more="1" style="margin-top:12px">عرض المزيد</button>' : ''}</div>`;
+    const base = mR.filter(m => (!S.city || m.ci === S.city) && (!S.meth || m.m === S.meth));
+    const seg = { open: base.filter(m => !m.g), ok: base.filter(m => m.a), no: base.filter(m => notReason(m.g) !== null) };
+    const mcnt = {}; mR.filter(m => !S.city || m.ci === S.city).forEach(m => { if (S.seg === 'open' ? !m.g : S.seg === 'ok' ? m.a : notReason(m.g) !== null) mcnt[m.m] = (mcnt[m.m] || 0) + 1; });
+    const meths = METHODS.concat(Object.keys(mcnt).filter(k => !METHODS.includes(k)));
+    const list = seg[S.seg].filter(m => S.seg !== 'open' || !S.late || now - m.d > 14 * DAY).sort((a, b) => b.d - a.d);
+    body = `<div class="panel"><h2>الوظائف المطروحة في مجالك ومدنك</h2>
+      <div class="seg"><button data-seg="open" class="${S.seg === 'open' ? 'on' : ''}">متاحة (${seg.open.length})</button><button data-seg="ok" class="${S.seg === 'ok' ? 'on' : ''}">تم التقديم (${seg.ok.length})</button><button data-seg="no" class="${S.seg === 'no' ? 'on' : ''}">لم يتم التقديم (${seg.no.length})</button></div>
+      <div class="seg sm"><span style="color:var(--mu);align-self:center;font-size:12px">طريقة التقديم:</span><button data-meth="" class="${!S.meth ? 'on' : ''}">الكل</button>${meths.map(k => `<button data-meth="${esc(k)}" class="${S.meth === k ? 'on' : ''} ${mcnt[k] ? '' : 'dim'}">${k === 'تقديم مباشر' ? '✉ ' : ''}${esc(k)}${mcnt[k] ? ' ' + mcnt[k] : ''}</button>`).join('')}</div>
+      <div class="seg sm"><select id="fc" aria-label="المدينة"><option value="">كل المدن</option>${CITIES.map(c => `<option ${S.city === c ? 'selected' : ''}>${c}</option>`).join('')}</select>${S.seg === 'open' ? `<button data-late="1" class="${S.late ? 'on' : ''}">🔴 المتأخرة (أكثر من 14 يوم)</button>` : ''}<span style="color:var(--mu);align-self:center;font-size:12px"><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#4FD1C5;margin-inline-end:5px"></i>تقديم مباشر بالإيميل</span></div>
+      ${list.length ? list.slice(0, S.more).map(jobCard).join('') : '<div class="emp">لا توجد وظائف بهذا الفلتر.</div>'}${list.length > S.more ? '<button data-more="1" style="margin-top:6px">عرض المزيد</button>' : ''}</div>`;
   }
-  const act = st => A.filter(a => a.st === st).sort((a, b) => b.u - a.u);
   if (S.tab === 'int') {
-    const l = act(ST.int);
-    body = `<div class="panel"><h2>المقابلات (${l.length})</h2>${tbl(['التاريخ', 'الشركة', 'التفاصيل', ''], l.map(a => `<tr><td>${fmt(a.u)}</td><td>${esc(a.c)}<small>${esc(a.p)}</small></td><td>${esc(a.rs)}</td><td><a class="lnk" href="${esc(a.rl || a.l)}" target="_blank" rel="noopener">افتح الإيميل</a></td></tr>`))}</div>`;
+    const l = A.filter(a => a.st === ST.int).sort((a, b) => b.u - a.u);
+    const tbl = l.length ? `<div class="wrap"><table><tr><th>التاريخ</th><th>الشركة</th><th>التفاصيل</th><th></th></tr>${l.map(a => `<tr><td>${fmt(a.u)}</td><td>${esc(a.c)}<small>${esc(a.p)}</small></td><td>${esc(a.rs)}</td><td><a class="lnk" href="${esc(a.rl || a.l)}" target="_blank" rel="noopener">افتح الإيميل</a></td></tr>`).join('')}</table></div>` : '<div class="emp">لا توجد مقابلات.</div>';
+    body = `<div class="panel"><h2>المقابلات (${l.length})</h2>${tbl}</div>`;
   }
-  if (S.tab === 'rev') {
-    const l = act(ST.rev);
-    body = `<div class="panel"><h2>تحتاج مراجعتك (${l.length})</h2>${tbl(['التاريخ', 'الشركة', 'الرد باختصار', ''], l.map(a => `<tr><td>${fmt(a.u)}</td><td>${esc(a.c)}</td><td>${esc((a.rs || '').slice(0, 110))}</td><td><a class="lnk" href="${esc(a.rl || a.l)}" target="_blank" rel="noopener">اقرأ الرد</a></td></tr>`))}</div>`;
-  }
-  if (S.tab === 'err') {
-    const l = act(ST.err);
-    body = `<div class="panel"><h2>تقديمات ما وصلت (${l.length}). قدّم من موقع الشركة</h2>${tbl(['الشركة', 'التاريخ', ''], l.map(a => `<tr><td><span class="dot" style="background:var(--red)"></span>${esc(a.c)}<small>${esc(a.p)}</small></td><td>${fmt(a.d)}</td><td><a class="lnk" href="${esc(site(a))}" target="_blank" rel="noopener">افتح الموقع ↗</a></td></tr>`))}</div>`;
-  }
+  if (S.tab === 'rev') body = appPage('rev');
+  if (S.tab === 'err') body = appPage('err');
+  const keepScroll = window.scrollY;
   $('app').innerHTML = (S.tab === 'ov' || S.tab === 'jobs' ? filters : '') + body;
+  window.scrollTo({ top: keepScroll });
+}
+
+/* ---------- نافذة السبب + التنبيه ---------- */
+function askReason(title, opts, cb) {
+  const bg = document.createElement('div');
+  bg.className = 'sheet-bg';
+  bg.innerHTML = `<div class="sheet" role="dialog" aria-label="${esc(title)}"><h3>${esc(title)}</h3><div class="q">اختر السبب</div>${opts.map(([v, l]) => `<button data-v="${esc(v)}">${esc(l)}</button>`).join('')}
+    <div id="ot" hidden style="display:none;gap:8px"><textarea id="otx" placeholder="اكتب السبب"></textarea><button class="on" id="otok" type="button">تأكيد</button></div><button class="bgh" data-v="">إلغاء</button></div>`;
+  bg.onclick = e => {
+    if (e.target === bg) return bg.remove();
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.id === 'otok') { cb('other', bg.querySelector('#otx').value.trim()); return bg.remove(); }
+    const v = b.dataset.v;
+    if (v === undefined) return;
+    if (v === '') return bg.remove();
+    if (v === 'other') { const o = bg.querySelector('#ot'); o.hidden = false; o.style.display = 'grid'; bg.querySelector('#otx').focus(); return; }
+    cb(v, ''); bg.remove();
+  };
+  document.body.appendChild(bg);
+}
+let toastT = 0;
+function toast(msg, undo, bad) {
+  const t = $('toast');
+  t.className = bad ? 'bad' : '';
+  t.innerHTML = `<span>${esc(msg)}</span>${undo ? '<button type="button" id="tundo">تراجع</button>' : ''}`;
+  t.hidden = false;
+  if (undo) $('tundo').onclick = () => { t.hidden = true; undo(); };
+  clearTimeout(toastT);
+  toastT = setTimeout(() => { t.hidden = true; }, bad ? 7000 : 6000);
+}
+
+/* ---------- كتابة القرارات في الشيت (فورية) ---------- */
+const save = () => { try { localStorage.setItem(CACHE, JSON.stringify(D)); } catch (e) {} };
+async function send(payload) {
+  const saved = JSON.parse(localStorage.getItem(KEY) || 'null'), API = localStorage.getItem('jt_api');
+  const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({}, saved, payload)) });
+  const j = await r.json();
+  if (!j.ok) throw new Error('auth');
+  if (!j.done) throw new Error(j.err || 'fail');
+}
+// يطبّق التغيير فوراً على الشاشة ثم يكتبه في الشيت؛ لو فشل يرجّع الشاشة كما كانت
+function commit(label, mutate, payload, unPayload) {
+  const before = JSON.stringify(D);
+  const fail = () => { D = JSON.parse(before); save(); draw(); toast('تعذر الحفظ في الشيت. جرّب مرة ثانية', null, true); };
+  mutate(); save(); draw();
+  toast(label, () => { D = JSON.parse(before); save(); draw(); send(unPayload).catch(fail); });
+  send(payload).catch(fail);
+}
+function setJob(k, v, r, x) {
+  const m = D.market.find(z => z.k === k);
+  D.apps = D.apps.filter(a => a.id !== 'mk:' + k);
+  if (v === 'ok') {
+    m.g = 'نعم'; m.a = true;
+    D.apps.push({ id: 'mk:' + k, d: Date.now(), c: '', p: m.t, city: m.ci, s: m.s, st: ST.ok, u: Date.now(), l: m.u, n: 'من لوحة الوظائف', rs: '', rl: '', rv: '', rn: '' });
+  } else if (v === 'no') { m.a = false; m.g = ST.not + ' (' + rtext(r, x) + ')'; }
+  else { m.a = false; m.g = ''; }
+}
+function doJob(k, v, r, x) {
+  const m = D.market.find(z => z.k === k);
+  if (!m) return;
+  const nr = notReason(m.g), prev = m.a ? { v: 'ok' } : nr !== null ? Object.assign({ v: 'no' }, splitReason(nr)) : { v: 'reset' };
+  const label = v === 'ok' ? '✓ سُجّلت: تم التقديم' : v === 'no' ? '✗ سُجّلت: لم يتم التقديم (' + rtext(r, x) + ')' : '↩ أُرجعت للوظائف المتاحة';
+  commit(label, () => setJob(k, v, r, x), { act: 'job', k, v, r, x }, Object.assign({ act: 'job', k }, prev));
+}
+function setApp(id, pg, v, r, x) {
+  const a = D.apps.find(z => z.id === id);
+  if (v === 'ok') { a.st = ST.ok; a.rv = pg; a.rn = ''; }
+  else if (v === 'no') { a.st = ST.not; a.rv = pg; a.rn = rtext(r, x); }
+  else { a.st = pg === 'err' ? ST.err : ST.rev; a.rv = ''; a.rn = ''; }
+  a.u = Date.now();
+}
+function doApp(id, pg, v, r, x) {
+  const a = D.apps.find(z => z.id === id);
+  if (!a) return;
+  const prev = !a.rv ? { v: 'reset' } : a.st === ST.ok ? { v: 'ok' } : Object.assign({ v: 'no' }, splitReason(a.rn));
+  const label = v === 'ok' ? '✓ سُجّلت: تمت المراجعة والتقديم' : v === 'no' ? '✗ سُجّلت: لم يتم التقديم (' + rtext(r, x) + ')' : '↩ أُرجعت لقائمة المراجعة';
+  commit(label, () => setApp(id, pg, v, r, x), { act: 'app', id, page: pg, v, r, x }, Object.assign({ act: 'app', id, page: pg }, prev));
 }
 
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-r],[data-tab],[data-src],[data-more],[data-late]');
+  const t = e.target.closest('[data-r],[data-tab],[data-meth],[data-more],[data-late],[data-seg],[data-a]');
   if (!t || !D) return;
-  if (t.dataset.tab) { S.tab = t.dataset.tab; S.more = 20; window.scrollTo({ top: 0 }); }
-  else if (t.dataset.r) { if (t.dataset.r === 'all') { S.r = ''; S.y = 0; S.m = 0; } else S.r = t.dataset.r; }
-  else if (t.dataset.src !== undefined) { S.src = t.dataset.src; S.more = 20; }
-  else if (t.dataset.late) S.late = !S.late;
-  else if (t.dataset.more) S.more += 30;
+  const d = t.dataset;
+  if (d.a) {
+    if (d.a === 'jok') doJob(d.k, 'ok');
+    else if (d.a === 'jrs') doJob(d.k, 'reset');
+    else if (d.a === 'jno') askReason('سبب عدم التقديم على الوظيفة', JOB_REASONS, (r, x) => doJob(d.k, 'no', r, x));
+    else if (d.a === 'aok') doApp(d.id, d.pg, 'ok');
+    else if (d.a === 'ars') doApp(d.id, d.pg, 'reset');
+    else if (d.a === 'ano') askReason('سبب عدم التقديم', REV_REASONS, (r, x) => doApp(d.id, d.pg, 'no', r, x));
+    else if (d.a === 'rvw') { S.rvw[d.pg] = !S.rvw[d.pg]; draw(); }
+    else if (d.a === 'dtc') { S.dt[d.pg] = ['', '']; draw(); }
+    return;
+  }
+  if (d.tab) { S.tab = d.tab; S.more = 20; window.scrollTo({ top: 0 }); }
+  else if (d.r) { if (d.r === 'all') { S.r = ''; S.y = 0; S.m = 0; } else S.r = d.r; }
+  else if (d.seg) { S.seg = d.seg; S.more = 20; }
+  else if (d.meth !== undefined) { S.meth = d.meth; S.more = 20; }
+  else if (d.late) S.late = !S.late;
+  else if (d.more) S.more += 30;
   draw();
 });
 $('app').addEventListener('change', e => {
-  if (e.target.id === 'fy') { S.y = +e.target.value; S.r = ''; draw(); }
-  if (e.target.id === 'fm') { S.m = +e.target.value; S.r = ''; draw(); }
+  const t = e.target;
+  if (t.id === 'fy') { S.y = +t.value; S.r = ''; draw(); }
+  if (t.id === 'fm') { S.m = +t.value; S.r = ''; draw(); }
+  if (t.id === 'fc') { S.city = t.value; S.more = 20; draw(); }
+  if (t.dataset.dt) { S.dt[t.dataset.dt][+t.dataset.i] = t.value; draw(); }
 });
 
 function render(data) {
