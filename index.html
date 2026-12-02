@@ -90,7 +90,6 @@ form .go{background:linear-gradient(135deg,var(--gold),#B88A3E);color:#1a1405;fo
 .tag.r{border-color:rgba(229,115,111,.5);color:#FFB4B0}
 .tag.g{border-color:rgba(111,211,168,.5);color:#8BE6BF}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
-.acts .lnk{color:var(--gold2)}
 .acts button,.acts .lnk{padding:6px 13px;font-size:13px;border-radius:10px}
 .bok{background:rgba(111,211,168,.14)!important;border-color:rgba(111,211,168,.55)!important;color:#8BE6BF!important}
 .bno{background:rgba(229,115,111,.12)!important;border-color:rgba(229,115,111,.5)!important;color:#FFB4B0!important}
@@ -120,6 +119,13 @@ form .go{background:linear-gradient(135deg,var(--gold),#B88A3E);color:#1a1405;fo
 #toast button{margin-inline-start:auto;padding:4px 12px;color:var(--gold2)}
 #toast.bad{border-color:var(--red);color:#FFB4B0}
 @media(min-width:760px){#toast{bottom:24px}}
+
+.tag.n{border-color:#F0D9A8;color:#1a1405;background:linear-gradient(135deg,#F0D9A8,#D9B26F);font-weight:700}
+.sheet label{display:grid;gap:5px;font-size:13px;color:var(--mu)}
+.sheet input,.sheet select{font:inherit;padding:10px;border:1px solid var(--bd);border-radius:12px;background:rgba(255,255,255,.05);color:var(--ink)}
+.sheet select option{background:#0B2230}
+.acts .lnk{color:var(--gold2)}
+.sheet{max-height:92vh;overflow:auto}
 </style>
 </head>
 <body>
@@ -160,9 +166,10 @@ const MF = ['كل الأشهر','يناير','فبراير','مارس','أبري
 const ST = { ok: 'تم التقديم', not: 'لم يتم التقديم', rej: 'مرفوض', err: 'حدث خطأ بالتقديم', rev: 'يحتاج مراجعة', int: 'مقابلة' };
 const SC = { [ST.ok]: '#D9B26F', [ST.not]: '#7C93B8', [ST.rej]: '#D26D6D', [ST.err]: '#E58F5B', [ST.rev]: '#B79CE0', [ST.int]: '#6FD3A8' };
 const IC = { [ST.ok]: 'M5 12l4 4 10-10', [ST.not]: 'M3 8h18v12H3zM9 8V5h6v3', [ST.rej]: 'M6 6l12 12M18 6L6 18', [ST.err]: 'M12 3l10 18H2zM12 10v5M12 18v.5', [ST.rev]: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 100 6 3 3 0 000-6z', [ST.int]: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4' };
-const SRC = ['إيميل مباشر','LinkedIn','LinkedIn Post','Bayt','Indeed','GulfTalent','Naukrigulf','جدارات','صبار','مفزاع','تويتر','تيليجرام','مصادر أخرى'];
-const METHODS = ['LinkedIn','Bayt','Indeed','GulfTalent','Naukrigulf','جدارات','صبار','تويتر','تيليجرام','تقديم مباشر'];
-const CITIES = ['الرياض','الدمام','الجبيل','الخبر','الظهران','حفر الباطن','غير محدد'];
+const SRC = ['إيميل مباشر','LinkedIn','LinkedIn Post','Bayt','Indeed','GulfTalent','Naukrigulf','جدارات','صبار','مفزاع','تيليجرام','مصادر أخرى'];
+const METHODS = ['LinkedIn','Bayt','Indeed','GulfTalent','Naukrigulf','جدارات','صبار','تيليجرام','تقديم مباشر'];
+const CITIES = ['الرياض','الدمام','الخبر','الظهران','الجبيل','حفر الباطن','الأحساء','القطيف','الشرقية','حائل','غير محدد'];
+const MIN_TS = new Date(2026, 8, 1).getTime();   // أي شيء قبل 1 سبتمبر 2026 قديم ولا يُعرض في المراجعة/الأخطاء
 const JOB_REASONS = [['إعلان منتهي','إعلان منتهي'],['وظيفة غير مناسبة','وظيفة غير مناسبة'],['other','سبب آخر']];
 const REV_REASONS = [['إعلان منتهي','إعلان منتهي'],['وظيفة غير مناسبة','وظيفة غير مناسبة'],['لم أستطع التقديم','لم أستطع التقديم'],['other','أسباب أخرى']];
 const grp = s => SRC.includes(s) ? s : 'مصادر أخرى';
@@ -171,19 +178,13 @@ const rtext = (r, x) => r === 'other' ? 'سبب آخر' + (x ? ': ' + x : '') : 
 const notReason = g => { const m = String(g).match(/^لم يتم التقديم \((.*)\)$/); return m ? m[1] : null; };
 const rgroup = t => /^سبب آخر/.test(t) ? 'سبب آخر' : (t || 'بدون سبب');
 const splitReason = t => /^سبب آخر/.test(t) ? { r: 'other', x: t.replace(/^سبب آخر:?\s*/, '') } : { r: t };
-let D = null, S = { tab: 'ov', r: '', y: new Date().getFullYear(), m: 0, meth: '', city: '', seg: 'open', late: false, more: 20, rvw: { rev: false, err: false }, dt: { rev: ['', ''], err: ['', ''] } };
+let D = null, S = { tab: 'ov', r: '', y: new Date().getFullYear(), m: 0, meth: '', city: '', seg: 'open', late: false, more: 20, rvw: { rev: false, err: false } };
 
 function inR(ms) {
   const n = D.now, d = new Date(ms);
   if (S.r === 'today') return new Date(n).toDateString() === d.toDateString();
   if (S.r === '7d') return ms >= n - 7 * DAY && ms <= n;
   return (!S.y || d.getFullYear() === S.y) && (!S.m || d.getMonth() + 1 === S.m);
-}
-function inDates(pg, ms) {
-  const [f, t] = S.dt[pg];
-  if (f && ms < new Date(f + 'T00:00:00').getTime()) return false;
-  if (t && ms > new Date(t + 'T23:59:59').getTime()) return false;
-  return true;
 }
 function site(a) {
   const m = (a.n || '').match(/@([a-z0-9.\-]+\.[a-z]{2,})/i);
@@ -223,13 +224,13 @@ function reasonBars(map, pendingN) {
 
 /* ---------- بطاقات ---------- */
 function jobCard(m) {
-  const now = D.now, age = Math.floor((now - m.d) / DAY), open = !m.g, late = open && age > 14, dir = m.m === 'تقديم مباشر';
-  const nr = notReason(m.g);
+  const now = D.now, age = Math.max(0, Math.floor((now - m.d) / DAY)), open = !m.g, late = open && age > 14, dir = m.m === 'تقديم مباشر';
+  const nr = notReason(m.g), fresh = open && age <= 2;
   const tag = m.a ? '<span class="tag g">✓ تم التقديم</span>' : nr !== null ? `<span class="tag r">✗ ${esc(nr)}</span>` : '';
   const mail = dir && m.ct ? `<a class="lnk" href="mailto:${esc(m.ct)}?subject=${encodeURIComponent('التقديم على وظيفة: ' + m.t.slice(0, 80))}">✉ ${esc(m.ct)}</a>` : '';
   return `<div class="card ${dir ? 'dir' : ''} ${late ? 'late' : ''} ${open ? '' : 'done'}">
     <div class="t"><a href="${esc(m.u)}" target="_blank" rel="noopener">${esc(m.t)}</a></div>
-    <div class="meta"><span class="tag ${dir ? 'd' : ''}">${esc(m.m)}</span><span>📍 ${esc(m.ci)}</span><span>${fmt(m.d)}</span><span>${late ? '🔴 مضى ' + age + ' يوم' : age ? age + ' يوم' : 'اليوم'}</span>${tag}</div>
+    <div class="meta">${fresh ? '<span class="tag n">🆕 جديدة</span>' : ''}<span class="tag ${dir ? 'd' : ''}">${esc(m.m)}</span><span>📍 ${esc(m.ci)}</span><span>${fmt(m.d)}</span><span>${late ? '🔴 مضى ' + age + ' يوم' : age ? age + ' يوم' : 'اليوم'}</span>${tag}</div>
     <div class="acts">${m.a ? '' : `<button class="bok" data-a="jok" data-k="${esc(m.k)}">✓ تم التقديم</button>`}<button class="bno" data-a="jno" data-k="${esc(m.k)}">✗ لم يتم التقديم</button>${open ? '' : `<button class="bgh" data-a="jrs" data-k="${esc(m.k)}">↩ إرجاع للمتاحة</button>`}${mail}<a class="lnk" href="${esc(m.u)}" target="_blank" rel="noopener">افتح الإعلان ↗</a></div></div>`;
 }
 function appCard(a, pg, reviewed) {
@@ -238,7 +239,7 @@ function appCard(a, pg, reviewed) {
   const link = a.rl || a.l;
   return `<div class="card ${reviewed ? 'done' : ''}" style="border-inline-start-color:${SC[pg === 'err' ? ST.err : ST.rev]}">
     <div class="t">${esc(a.c || '(بدون اسم)')}${a.p ? `<small style="display:block;color:var(--mu);font-size:12px">${esc(a.p)}</small>` : ''}</div>
-    <div class="meta"><span>${fmt(a.d)}</span>${decision}</div>
+    <div class="meta">${!reviewed && D.now - a.d < 3 * DAY ? '<span class="tag n">🆕 جديد</span>' : ''}<span>${fmt(a.d)}</span>${decision}</div>
     ${pg === 'rev' && a.rs ? `<div style="font-size:13px;color:#C9D3E0">${esc(a.rs.slice(0, 170))}</div>` : ''}
     <div class="acts">
       ${st === ST.ok && reviewed ? '' : `<button class="bok" data-a="aok" data-id="${esc(a.id)}" data-pg="${pg}">✓ تمت المراجعة والتقديم</button>`}
@@ -251,24 +252,23 @@ function appCard(a, pg, reviewed) {
 function appPage(pg) {
   const A = D.apps, st = pg === 'err' ? ST.err : ST.rev;
   const byDate = (a, b) => b.d - a.d;
-  const pend = A.filter(a => a.st === st && !a.rv && inDates(pg, a.d)).sort(byDate);
-  const doneAll = A.filter(a => a.rv === pg), done = doneAll.filter(a => inDates(pg, a.d)).sort(byDate);
-  const showDone = S.rvw[pg], list = showDone ? done : pend, [f, t] = S.dt[pg];
+  const pend = A.filter(a => a.st === st && !a.rv && a.d >= MIN_TS && inR(a.d)).sort(byDate);
+  const doneAll = A.filter(a => a.rv === pg), done = doneAll.filter(a => inR(a.d)).sort(byDate);
+  const showDone = S.rvw[pg], list = showDone ? done : pend;
   const title = pg === 'err' ? 'تقديمات ما وصلت (قدّم من موقع الشركة)' : 'تحتاج مراجعتك';
   return `<div class="panel"><div class="top"><h2>${showDone ? 'تمت مراجعتها' : title} (${list.length})</h2>
     <button class="pill ${showDone ? 'on' : ''}" data-a="rvw" data-pg="${pg}">${showDone ? '← رجوع للقائمة' : 'تمت مراجعتها <b>' + doneAll.length + '</b>'}</button></div>
-    <div class="dts"><span>من</span><input type="date" data-dt="${pg}" data-i="0" value="${f}"><span>إلى</span><input type="date" data-dt="${pg}" data-i="1" value="${t}">${f || t ? `<button data-a="dtc" data-pg="${pg}">مسح</button>` : ''}</div>
-    ${list.length ? list.map(a => appCard(a, pg, showDone)).join('') : `<div class="emp">${showDone ? 'ما راجعت شيء بعد.' : 'ما فيه شيء يحتاج مراجعة. ممتاز!'}</div>`}</div>`;
+    ${list.length ? list.map(a => appCard(a, pg, showDone)).join('') : `<div class="emp">${showDone ? 'ما راجعت شيء بعد.' : 'ما فيه شيء يحتاج مراجعة في هذي الفترة. ممتاز!'}</div>`}</div>`;
 }
 
 /* ---------- الرسم الرئيسي ---------- */
 function draw() {
-  const A = D.apps, M = D.market, now = D.now, cy = new Date(now).getFullYear();
+  const A = D.apps, M = D.market.filter(m => m.d >= MIN_TS || m.g), now = D.now, cy = new Date(now).getFullYear();
   const yrs = [...new Set(A.concat(M).map(x => new Date(x.d).getFullYear()).concat([cy]))].sort((a, b) => b - a);
   const Y = (S.r || !S.y) ? cy : S.y;
   const aR = A.filter(a => inR(a.d)), mR = M.filter(m => inR(m.d));
   const openR = mR.filter(m => !m.g);
-  const cnt = st => aR.filter(a => a.st === st).length;
+  const cnt = st => aR.filter(a => a.st === st && ((st !== ST.rev && st !== ST.err) || (a.rv !== 'old' && a.d >= MIN_TS))).length;
   // لم يتم التقديم = وظائف متاحة لم تُراجع + وظائف/إيميلات حدّدتها "لم يتم التقديم" بسبب
   const reasons = {};
   mR.forEach(m => { const r = notReason(m.g); if (r !== null) { const g = rgroup(r); reasons[g] = (reasons[g] || 0) + 1; } });
@@ -279,10 +279,10 @@ function draw() {
   const hotInt = A.filter(a => a.st === ST.int && now - a.u < 7 * DAY);
   $('bn').hidden = !hotInt.length; $('bn').textContent = hotInt.length;
   const newCnt = M.filter(m => !m.g && now - m.d < DAY).length;
-  const pendRev = A.filter(a => a.st === ST.rev && !a.rv).length, pendErr = A.filter(a => a.st === ST.err && !a.rv).length;
+  const pendRev = A.filter(a => a.st === ST.rev && !a.rv && a.d >= MIN_TS).length, pendErr = A.filter(a => a.st === ST.err && !a.rv && a.d >= MIN_TS).length;
   [['rev', pendRev], ['err', pendErr]].forEach(([t, n]) => { const el = document.querySelector(`nav [data-tab="${t}"] .nb`); if (el) { el.hidden = !n; el.textContent = n; } });
 
-  const filters = `<div class="fbar"><button data-r="today" class="${S.r === 'today' ? 'on' : ''}">اليوم</button><button data-r="7d" class="${S.r === '7d' ? 'on' : ''}">آخر 7 أيام</button><button data-r="all" class="${!S.r && !S.y && !S.m ? 'on' : ''}">الكل</button>
+  const filters = `<div class="fbar"><button data-r="today" class="${S.r === 'today' ? 'on' : ''}">اليوم</button><button data-r="7d" class="${S.r === '7d' ? 'on' : ''}">آخر أسبوع</button><button data-r="all" class="${!S.r && !S.y && !S.m ? 'on' : ''}">الكل</button>
     <select id="fy" aria-label="السنة"><option value="0">كل السنوات</option>${yrs.map(y => `<option value="${y}" ${!S.r && S.y === y ? 'selected' : ''}>${y}</option>`).join('')}</select>
     <select id="fm" aria-label="الشهر">${MF.map((n, i) => `<option value="${i}" ${!S.r && S.m === i ? 'selected' : ''}>${n}</option>`).join('')}</select></div>`;
   let body = '';
@@ -309,21 +309,21 @@ function draw() {
     const mcnt = {}; mR.filter(m => !S.city || m.ci === S.city).forEach(m => { if (S.seg === 'open' ? !m.g : S.seg === 'ok' ? m.a : notReason(m.g) !== null) mcnt[m.m] = (mcnt[m.m] || 0) + 1; });
     const meths = METHODS.concat(Object.keys(mcnt).filter(k => !METHODS.includes(k)));
     const list = seg[S.seg].filter(m => S.seg !== 'open' || !S.late || now - m.d > 14 * DAY).sort((a, b) => b.d - a.d);
-    body = `<div class="panel"><h2>الوظائف المطروحة في مجالك ومدنك</h2>
+    body = `<div class="panel"><div class="top"><h2>الوظائف المطروحة في مجالك ومناطقك</h2><button class="pill" data-a="addjob">+ إضافة وظيفة (مثلاً من جدارات)</button></div>
       <div class="seg"><button data-seg="open" class="${S.seg === 'open' ? 'on' : ''}">متاحة (${seg.open.length})</button><button data-seg="ok" class="${S.seg === 'ok' ? 'on' : ''}">تم التقديم (${seg.ok.length})</button><button data-seg="no" class="${S.seg === 'no' ? 'on' : ''}">لم يتم التقديم (${seg.no.length})</button></div>
       <div class="seg sm"><span style="color:var(--mu);align-self:center;font-size:12px">طريقة التقديم:</span><button data-meth="" class="${!S.meth ? 'on' : ''}">الكل</button>${meths.map(k => `<button data-meth="${esc(k)}" class="${S.meth === k ? 'on' : ''} ${mcnt[k] ? '' : 'dim'}">${k === 'تقديم مباشر' ? '✉ ' : ''}${esc(k)}${mcnt[k] ? ' ' + mcnt[k] : ''}</button>`).join('')}</div>
       <div class="seg sm"><select id="fc" aria-label="المدينة"><option value="">كل المدن</option>${CITIES.map(c => `<option ${S.city === c ? 'selected' : ''}>${c}</option>`).join('')}</select>${S.seg === 'open' ? `<button data-late="1" class="${S.late ? 'on' : ''}">🔴 المتأخرة (أكثر من 14 يوم)</button>` : ''}<span style="color:var(--mu);align-self:center;font-size:12px"><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#4FD1C5;margin-inline-end:5px"></i>تقديم مباشر بالإيميل</span></div>
       ${list.length ? list.slice(0, S.more).map(jobCard).join('') : '<div class="emp">لا توجد وظائف بهذا الفلتر.</div>'}${list.length > S.more ? '<button data-more="1" style="margin-top:6px">عرض المزيد</button>' : ''}</div>`;
   }
   if (S.tab === 'int') {
-    const l = A.filter(a => a.st === ST.int).sort((a, b) => b.u - a.u);
-    const tbl = l.length ? `<div class="wrap"><table><tr><th>التاريخ</th><th>الشركة</th><th>التفاصيل</th><th></th></tr>${l.map(a => `<tr><td>${fmt(a.u)}</td><td>${esc(a.c)}<small>${esc(a.p)}</small></td><td>${esc(a.rs)}</td><td><a class="lnk" href="${esc(a.rl || a.l)}" target="_blank" rel="noopener">افتح الإيميل</a></td></tr>`).join('')}</table></div>` : '<div class="emp">لا توجد مقابلات.</div>';
+    const l = A.filter(a => a.st === ST.int && inR(a.u)).sort((a, b) => b.u - a.u);
+    const tbl = l.length ? `<div class="wrap"><table><tr><th>التاريخ</th><th>الشركة</th><th>التفاصيل</th><th></th></tr>${l.map(a => `<tr><td>${D.now - a.u < 3 * DAY ? '🆕 ' : ''}${fmt(a.u)}</td><td>${esc(a.c)}<small>${esc(a.p)}</small></td><td>${esc(a.rs)}</td><td><a class="lnk" href="${esc(a.rl || a.l)}" target="_blank" rel="noopener">افتح الإيميل</a></td></tr>`).join('')}</table></div>` : '<div class="emp">لا توجد مقابلات.</div>';
     body = `<div class="panel"><h2>المقابلات (${l.length})</h2>${tbl}</div>`;
   }
   if (S.tab === 'rev') body = appPage('rev');
   if (S.tab === 'err') body = appPage('err');
   const keepScroll = window.scrollY;
-  $('app').innerHTML = (S.tab === 'ov' || S.tab === 'jobs' ? filters : '') + body;
+  $('app').innerHTML = filters + body;
   window.scrollTo({ top: keepScroll });
 }
 
@@ -345,6 +345,34 @@ function askReason(title, opts, cb) {
     cb(v, ''); bg.remove();
   };
   document.body.appendChild(bg);
+}
+function askAdd() {
+  const bg = document.createElement('div');
+  bg.className = 'sheet-bg';
+  bg.innerHTML = `<div class="sheet" role="dialog" aria-label="إضافة وظيفة"><h3>إضافة وظيفة يدوياً</h3>
+    <label>اسم الوظيفة<input id="at" placeholder="مثال: أخصائي معلوماتية صحية"></label>
+    <label>اسم الشركة<input id="aco" placeholder="مثال: شركة الكحال"></label>
+    <label>رابط الوظيفة<input id="au" type="url" placeholder="https://jadarat.sa/..."></label>
+    <label>الموقع<select id="am">${['جدارات','LinkedIn','Bayt','Indeed','GulfTalent','Naukrigulf','تيليجرام','صبار','تقديم مباشر'].map(x => `<option>${x}</option>`).join('')}</select></label>
+    <label>المدينة<select id="ac">${CITIES.map(x => `<option>${x}</option>`).join('')}</select></label>
+    <label>هل قدمت عليها؟<select id="as"><option value="ok">نعم، قدمت (تروح لخانة تم التقديم)</option><option value="">لا، لسه (تبقى في المتاحة)</option></select></label>
+    <button class="on" id="aok" type="button">حفظ في الشيت</button><button class="bgh" id="ano" type="button">إلغاء</button></div>`;
+  bg.onclick = e => {
+    if (e.target === bg || e.target.id === 'ano') return bg.remove();
+    if (e.target.id !== 'aok') return;
+    const t = bg.querySelector('#at').value.trim();
+    if (!t) { bg.querySelector('#at').focus(); return; }
+    doAdd({ t, c: bg.querySelector('#aco').value.trim(), u: bg.querySelector('#au').value.trim(), m: bg.querySelector('#am').value, ci: bg.querySelector('#ac').value, s: bg.querySelector('#as').value });
+    bg.remove();
+  };
+  document.body.appendChild(bg);
+}
+function doAdd(f) {
+  const k = 'man:' + Date.now();
+  commit(f.s === 'ok' ? '✓ أُضيفت وسُجّلت: تم التقديم' : '✓ أُضيفت الوظيفة', () => {
+    D.market.push({ k, d: Date.now(), t: f.t, u: f.u, s: f.m, a: false, g: '', ci: f.ci, m: f.m, ct: '' });
+    if (f.s === 'ok') { setJob(k, 'ok'); D.apps.find(z => z.id === 'mk:' + k).c = f.c; }
+  }, Object.assign({ act: 'add', k }, f), { act: 'job', k, v: 'no', r: 'تمت الإضافة بالخطأ' });
 }
 let toastT = 0;
 function toast(msg, undo, bad) {
@@ -417,7 +445,7 @@ document.addEventListener('click', e => {
     else if (d.a === 'ars') doApp(d.id, d.pg, 'reset');
     else if (d.a === 'ano') askReason('سبب عدم التقديم', REV_REASONS, (r, x) => doApp(d.id, d.pg, 'no', r, x));
     else if (d.a === 'rvw') { S.rvw[d.pg] = !S.rvw[d.pg]; draw(); }
-    else if (d.a === 'dtc') { S.dt[d.pg] = ['', '']; draw(); }
+    else if (d.a === 'addjob') askAdd();
     return;
   }
   if (d.tab) { S.tab = d.tab; S.more = 20; window.scrollTo({ top: 0 }); }
@@ -433,7 +461,6 @@ $('app').addEventListener('change', e => {
   if (t.id === 'fy') { S.y = +t.value; S.r = ''; draw(); }
   if (t.id === 'fm') { S.m = +t.value; S.r = ''; draw(); }
   if (t.id === 'fc') { S.city = t.value; S.more = 20; draw(); }
-  if (t.dataset.dt) { S.dt[t.dataset.dt][+t.dataset.i] = t.value; draw(); }
 });
 
 function render(data) {
