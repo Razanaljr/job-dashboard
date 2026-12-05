@@ -142,7 +142,6 @@ form .go{background:linear-gradient(135deg,var(--gold),#B88A3E);color:#1a1405;fo
   </header>
   <form id="login" hidden>
     <h2>تسجيل الدخول</h2>
-    <label>رابط الاتصال (يُدخل مرة وحدة)<input id="api" type="url" placeholder="https://script.google.com/macros/s/.../exec" required></label>
     <label>اسم المستخدم<input id="u" autocomplete="username" required></label>
     <label>كلمة المرور<input id="p" type="password" autocomplete="current-password" required></label>
     <div class="err" id="lerr" hidden></div>
@@ -388,7 +387,7 @@ function toast(msg, undo, bad) {
 /* ---------- كتابة القرارات في الشيت (فورية) ---------- */
 const save = () => { try { localStorage.setItem(CACHE, JSON.stringify(D)); } catch (e) {} };
 async function send(payload) {
-  const saved = JSON.parse(localStorage.getItem(KEY) || 'null'), API = localStorage.getItem('jt_api');
+  const saved = JSON.parse(localStorage.getItem(KEY) || 'null'), API = getApi();
   const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({}, saved, payload)) });
   const j = await r.json();
   if (!j.ok) throw new Error('auth');
@@ -468,14 +467,16 @@ function render(data) {
   $('upd').textContent = 'آخر تحديث ' + new Date(data.now).toLocaleTimeString('ar', { hour: '2-digit', minute: '2-digit' });
 }
 const KEY = 'jt_login', CACHE = 'jt_cache';
+/* رابط الاتصال بالشيت (Web App) — ثابت هنا بدل ما ينكتب في صفحة الدخول */
+const API_URL = 'https://script.google.com/macros/s/AKfycbxbEFKThoV4KOlHgf1_suDeLl8_wJ5Z1Miczo-w28hUDqSjAOFlwMsrzsi2_i081DbR2w/exec';
+const getApi = () => /^https:\/\//.test(API_URL) ? API_URL : localStorage.getItem('jt_api');
 function showLogin(msg) {
-  $('api').value = localStorage.getItem('jt_api') || '';
   $('login').hidden = false; $('btns').hidden = true; $('nav').hidden = true; $('app').innerHTML = '';
   $('lerr').hidden = !msg; $('lerr').textContent = msg || '';
 }
 function showDash() { $('login').hidden = true; $('btns').hidden = false; $('nav').hidden = false; }
 async function load(sync) {
-  const saved = JSON.parse(localStorage.getItem(KEY) || 'null'), API = localStorage.getItem('jt_api');
+  const saved = JSON.parse(localStorage.getItem(KEY) || 'null'), API = getApi();
   if (!saved || !API) { showLogin(); return; }
   $('upd').textContent = sync ? 'جاري سحب الإيميلات الجديدة...' : 'جاري التحميل...';
   $('refresh').disabled = true;
@@ -494,7 +495,7 @@ async function load(sync) {
 }
 $('refresh').onclick = () => load(true);
 $('logout').onclick = () => { localStorage.removeItem(KEY); localStorage.removeItem(CACHE); showLogin(); };
-$('login').onsubmit = e => { e.preventDefault(); localStorage.setItem('jt_api', $('api').value.trim()); localStorage.setItem(KEY, JSON.stringify({ u: $('u').value.trim(), p: $('p').value })); load(); };
+$('login').onsubmit = e => { e.preventDefault(); localStorage.setItem(KEY, JSON.stringify({ u: $('u').value.trim(), p: $('p').value })); load(); };
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 load();
 </script>
